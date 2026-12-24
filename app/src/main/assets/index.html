@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Трекер недели</title>
+  <style>
+    :root { --bg:#0f0f11; --card:#161619; --line:#26262c; --text:#f4f4f6; --muted:#8a8a93; --accent:#7ea38e; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin:0; padding:16px; background:var(--bg); color:var(--text); }
+    h1 { font-size:18px; margin:0 0 14px; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; }
+    .label { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .val { font-size:20px; font-weight:700; margin-top:4px; }
+    .water { color:var(--accent); }
+    .btns { display:flex; gap:10px; margin-bottom:14px; }
+    button { flex:1; padding:12px; border-radius:12px; border:1px solid #323238; background:var(--card); color:var(--text); font-weight:600; }
+    .row { display:flex; gap:8px; }
+    input { flex:1; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); }
+  </style>
+</head>
+<body>
+  <h1>Трекер недели</h1>
+  <div class="grid">
+    <div class="card"><div class="label">Шаги</div><div class="val" id="steps">0</div></div>
+    <div class="card"><div class="label">Вода</div><div class="val water" id="water">0 мл</div></div>
+    <div class="card"><div class="label">Экран</div><div class="val" id="screen">0ч 0м</div></div>
+  </div>
+  <div class="btns">
+    <button onclick="addWater(200)">+200 мл</button>
+    <button onclick="addSteps(500)">+500 шагов</button>
+  </div>
+  <div class="row">
+    <input id="screenMin" type="number" placeholder="Экран, мин" />
+    <button onclick="setScreen()">Сохранить</button>
+  </div>
+  <script>
+    const state = JSON.parse(localStorage.getItem('tracker_state') || '{"steps":0,"water":0,"screenMin":0}');
+    function render() {
+      document.getElementById('steps').textContent = state.steps;
+      document.getElementById('water').textContent = state.water + ' мл';
+      const h = Math.floor(state.screenMin / 60), m = state.screenMin % 60;
+      document.getElementById('screen').textContent = `${h}ч ${m}м`;
+      localStorage.setItem('tracker_state', JSON.stringify(state));
+    }
+    function addWater(v) { state.water += v; render(); }
+    function addSteps(v) { state.steps += v; render(); }
+    function setScreen() {
+      const v = parseInt(document.getElementById('screenMin').value, 10);
+      if (!Number.isNaN(v) && v >= 0) { state.screenMin = v; render(); }
+    }
+    render();
+  </script>
+</body>
+</html>
